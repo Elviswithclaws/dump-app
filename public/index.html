@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DUMP - The #2 App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#1a1a2e;--card:#16213e;--accent:#e94560;--accent2:#0f3460;--text:#eee;--text2:#aaa;--success:#4ade80;--warning:#fbbf24;--danger:#ef4444;--radius:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+.app{max-width:480px;margin:0 auto;padding:16px;padding-bottom:100px}
+header{text-align:center;padding:20px 0}
+header h1{font-size:2em;margin-bottom:4px}
+header p{color:var(--text2);font-size:0.9em}
+.card{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.capture-zone{display:flex;flex-direction:column;align-items:center;gap:16px;padding:32px 16px;border:2px dashed var(--accent2);border-radius:var(--radius);cursor:pointer;transition:all 0.3s}
+.capture-zone:hover,.capture-zone.active{border-color:var(--accent);background:rgba(233,69,96,0.05)}
+.capture-zone .icon{font-size:3em}
+.capture-zone p{color:var(--text2);text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border:none;border-radius:12px;font-size:1em;font-weight:600;cursor:pointer;transition:all 0.2s;width:100%}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{opacity:0.9;transform:scale(0.98)}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.btn-secondary{background:var(--accent2);color:#fff}
+.btn-outline{background:transparent;border:2px solid var(--accent2);color:var(--text)}
+.hidden{display:none!important}
+.preview-container{position:relative;border-radius:12px;overflow:hidden;margin-bottom:16px}
+.preview-container img{width:100%;display:block;border-radius:12px}
+.preview-container .remove-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);border:none;color:#fff;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.2em;display:flex;align-items:center;justify-content:center}
+.loading{text-align:center;padding:40px}
+.loading .spinner{width:48px;height:48px;border:4px solid var(--accent2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading .puns{color:var(--text2);font-style:italic;min-height:24px}
+.results{animation:fadeIn 0.5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.score-ring{width:120px;height:120px;margin:0 auto 16px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .score-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-ring .score-num{font-size:2em;font-weight:700}
+.score-ring .score-label{font-size:0.7em;color:var(--text2)}
+.bristol-bar{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px}
+.bristol-bar .type-num{font-size:1.8em;font-weight:700;min-width:48px;text-align:center}
+.bristol-bar .type-info{flex:1}
+.bristol-bar .type-info h4{margin-bottom:2px}
+.bristol-bar .type-info p{color:var(--text2);font-size:0.85em}
+.section-title{font-size:0.85em;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.food-item{padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;font-size:0.9em;text-align:center}
+.food-item.avoid{border:1px solid rgba(239,68,68,0.3);color:#fca5a5}
+.food-item.eat{border:1px solid rgba(74,222,128,0.3);color:#bbf7d0}
+.pun-box{background:linear-gradient(135deg,var(--accent2),rgba(233,69,96,0.2));padding:16px;border-radius:12px;text-align:center;font-style:italic;margin-top:12px}
+.hydration{display:flex;align-items:center;gap:8px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px}
+.tip-box{padding:12px;background:rgba(74,222,128,0.1);border-radius:12px;border-left:3px solid var(--success)}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:center;gap:32px;padding:8px 0;padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 16px;border:none;background:none;color:var(--text2);cursor:pointer;font-size:0.7em;transition:color 0.2s}
+.nav-item.active{color:var(--accent)}
+.nav-item .nav-icon{font-size:1.5em}
+.page{display:none}.page.active{display:block}
+.blog-entry{padding:14px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.blog-entry .entry-score{font-size:1.3em;font-weight:700;min-width:40px;text-align:center}
+.blog-entry .entry-info{flex:1}
+.blog-entry .entry-info .date{font-size:0.8em;color:var(--text2)}
+.blog-entry .entry-info .type{font-size:0.85em}
+.streak-display{text-align:center;padding:24px}
+.streak-num{font-size:4em;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--warning));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.streak-label{color:var(--text2)}
+.settings-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.05)}
+.settings-item:last-child{border:none}
+.settings-item label{font-size:0.95em}
+.settings-item input[type="text"],.settings-item input[type="password"]{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:var(--text);padding:8px 12px;border-radius:8px;width:100%;margin-top:6px;font-size:0.9em}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty-state .empty-icon{font-size:3em;margin-bottom:12px}
+.summary-text{line-height:1.6;margin-bottom:12px}
+input[type="file"]{display:none}
+.color-analysis{padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="app">
+<!-- ANALYZE PAGE -->
+<div id="page-analyze" class="page active">
+<header>
+<h1>DUMP</h1>
+<p>The #2 App</p>
+</header>
+<div class="card">
+<div id="capture-zone" class="capture-zone" onclick="document.getElementById('file-input').click()">
+<div class="icon">📸</div>
+<p><strong>Tap to snap your masterpiece</strong><br>or take a photo from camera</p>
+</div>
+<input type="file" id="file-input" accept="image/*" capture="environment" onchange="handleImage(this)">
+<div id="preview" class="preview-container hidden">
+<img id="preview-img" src="" alt="Preview">
+<button class="remove-btn" onclick="clearImage()">&times;</button>
+</div>
+<button id="analyze-btn" class="btn btn-primary hidden" onclick="analyzeImage()">Analyze My Dump</button>
+</div>
+<div id="loading" class="card hidden">
+<div class="loading">
+<div class="spinner"></div>
+<p>Analyzing your masterpiece...</p>
+<p class="puns" id="loading-pun"></p>
+</div>
+</div>
+<div id="results" class="hidden">
+<div class="card results">
+<div class="score-ring">
+<svg width="120" height="120" viewBox="0 0 120 120">
+<circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+<circle id="score-circle" cx="60" cy="60" r="52" fill="none" stroke="var(--success)" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327"/>
+</svg>
+<div class="score-text">
+<div class="score-num" id="score-num">0</div>
+<div class="score-label">Health Score</div>
+</div>
+</div>
+<div id="bristol-bar" class="bristol-bar">
+<div class="type-num" id="bristol-num">4</div>
+<div class="type-info">
+<h4 id="bristol-label">Loading...</h4>
+<p>Bristol Stool Scale</p>
+</div>
+</div>
+<p class="summary-text" id="summary-text"></p>
+</div>
+<div class="card results">
+<div class="color-analysis" id="color-section">
+<div class="section-title">Color Analysis</div>
+<p id="color-text"></p>
+</div>
+<div class="hydration" id="hydration-section">
+<span style="font-size:1.3em">💧</span>
+<div>
+<div class="section-title" style="margin:0">Hydration</div>
+<span id="hydration-text"></span>
+</div>
+</div>
+<div class="section-title" style="margin-top:16px">Eat These Next 12-24hrs</div>
+<div class="food-grid" id="eat-foods"></div>
+<div class="section-title" style="margin-top:16px">Avoid For Now</div>
+<div class="food-grid" id="avoid-foods"></div>
+</div>
+<div class="card results">
+<div class="tip-box" id="tip-box"></div>
+<div class="pun-box" id="pun-box"></div>
+</div>
+<button class="btn btn-secondary" onclick="newDump()" style="margin-top:8px">New Dump</button>
+</div>
+</div>
+<!-- BLOG PAGE -->
+<div id="page-blog" class="page">
+<header><h1>Poop Blog</h1><p>Your dump diary</p></header>
+<div id="blog-list"></div>
+<div id="blog-empty" class="empty-state">
+<div class="empty-icon">📖</div>
+<p>No entries yet.<br>Start logging your dumps!</p>
+</div>
+</div>
+<!-- STREAK PAGE -->
+<div id="page-streak" class="page">
+<header><h1>Dump Streak</h1><p>Consistency is key!</p></header>
+<div class="card">
+<div class="streak-display">
+<div class="streak-num" id="streak-num">0</div>
+<div class="streak-label">Day Streak</div>
+</div>
+</div>
+<div class="card">
+<div class="section-title">Daily Tip</div>
+<p id="daily-tip"></p>
+</div>
+</div>
+<!-- SETTINGS PAGE -->
+<div id="page-settings" class="page">
+<header><h1>Settings</h1><p>Configure your experience</p></header>
+<div class="card">
+<div class="settings-item" style="flex-direction:column;align-items:flex-start">
+<label>API Key (optional if server has one)</label>
+<input type="password" id="api-key-input" placeholder="sk-ant-..." oninput="saveApiKey(this.value)">
+<p style="font-size:0.75em;color:var(--text2);margin-top:4px">Stored locally on your device only</p>
+</div>
+<div class="settings-item">
+<label>Clear All Data</label>
+<button class="btn btn-outline" style="width:auto;padding:8px 16px" onclick="clearAllData()">Reset</button>
+</div>
+</div>
+<div class="card">
+<p style="text-align:center;color:var(--text2);font-size:0.8em">DUMP v1.0 &mdash; Built with Claude<br>Not medical advice. See a doctor for concerns.</p>
+</div>
+</div>
+</div>
+<!-- NAV BAR -->
+<nav class="nav-bar">
+<button class="nav-item active" data-page="analyze" onclick="showPage('analyze')"><span class="nav-icon">📸</span>Analyze</button>
+<button class="nav-item" data-page="blog" onclick="showPage('blog')"><span class="nav-icon">📖</span>Blog</button>
+<button class="nav-item" data-page="streak" onclick="showPage('streak')"><span class="nav-icon">🔥</span>Streak</button>
+<button class="nav-item" data-page="settings" onclick="showPage('settings')"><span class="nav-icon">⚙️</span>Settings</button>
+</nav>
+<script>
+let currentImage=null;const loadingPuns=["This might take a moment... unlike your dump.","Processing your deposit...","Running the numbers on your number two...","Consulting the Bristol experts...","Your poop is being peer-reviewed...","Crunching the data on your dookie...","This is some serious crap... literally.","Analyzing the situation from every angle..."];
+function showPage(p){document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.page===p));if(p==='blog')renderBlog();if(p==='streak')renderStreak();}
+function handleImage(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(e){currentImage=e.target.result;document.getElementById('preview-img').src=currentImage;document.getElementById('preview').classList.remove('hidden');document.getElementById('capture-zone').classList.add('hidden');document.getElementById('analyze-btn').classList.remove('hidden');};reader.readAsDataURL(file);}
+function clearImage(){currentImage=null;document.getElementById('preview').classList.add('hidden');document.getElementById('capture-zone').classList.remove('hidden');document.getElementById('analyze-btn').classList.add('hidden');document.getElementById('file-input').value='';document.getElementById('results').classList.add('hidden');}
+function newDump(){clearImage();window.scrollTo({top:0,behavior:'smooth'});}
+async function analyzeImage(){if(!currentImage)return;const btn=document.getElementById('analyze-btn');const loading=document.getElementById('loading');const results=document.getElementById('results');btn.disabled=true;loading.classList.remove('hidden');results.classList.add('hidden');
+let punIdx=0;const punEl=document.getElementById('loading-pun');punEl.textContent=loadingPuns[0];const punInterval=setInterval(()=>{punIdx=(punIdx+1)%loadingPuns.length;punEl.textContent=loadingPuns[punIdx];},3000);
+try{const apiKey=localStorage.getItem('dump_api_key')||'';const res=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:currentImage,api_key:apiKey})});const data=await res.json();if(data.error){throw new Error(data.error);}clearInterval(punInterval);loading.classList.add('hidden');btn.disabled=false;showResults(data);saveToBlog(data);}catch(err){clearInterval(punInterval);loading.classList.add('hidden');btn.disabled=false;alert('Analysis failed: '+err.message);}}
+function showResults(d){const r=document.getElementById('results');r.classList.remove('hidden');
+const score=d.health_score||5;const circle=document.getElementById('score-circle');const circ=2*Math.PI*52;const offset=circ-(score/10)*circ;circle.style.strokeDashoffset=offset;circle.style.stroke=score>=7?'var(--success)':score>=4?'var(--warning)':'var(--danger)';document.getElementById('score-num').textContent=score;
+document.getElementById('bristol-num').textContent=d.bristol_type||'?';document.getElementById('bristol-label').textContent=d.bristol_label||'Unknown';document.getElementById('summary-text').textContent=d.summary||'';
+document.getElementById('color-text').textContent=d.color_analysis||'';document.getElementById('hydration-text').textContent=d.hydration_level||'';
+const eatGrid=document.getElementById('eat-foods');eatGrid.innerHTML='';(d.food_recommendations||[]).forEach(f=>{const div=document.createElement('div');div.className='food-item eat';div.textContent=f;eatGrid.appendChild(div);});
+const avoidGrid=document.getElementById('avoid-foods');avoidGrid.innerHTML='';(d.avoid_foods||[]).forEach(f=>{const div=document.createElement('div');div.className='food-item avoid';div.textContent=f;avoidGrid.appendChild(div);});
+document.getElementById('tip-box').textContent=d.lifestyle_tip||'';document.getElementById('pun-box').textContent=d.poop_pun||'';
+r.scrollIntoView({behavior:'smooth'});}
+function saveToBlog(d){const blog=JSON.parse(localStorage.getItem('dump_blog')||'[]');blog.unshift({date:new Date().toISOString(),score:d.health_score,bristol:d.bristol_type,label:d.bristol_label,summary:d.summary,data:d});if(blog.length>100)blog.pop();localStorage.setItem('dump_blog',JSON.stringify(blog));updateStreak();}
+function renderBlog(){const blog=JSON.parse(localStorage.getItem('dump_blog')||'[]');const list=document.getElementById('blog-list');const empty=document.getElementById('blog-empty');if(blog.length===0){list.innerHTML='';empty.classList.remove('hidden');return;}
+empty.classList.add('hidden');list.innerHTML=blog.map((e,i)=>{const d=new Date(e.date);const ds=d.toLocaleDateString()+' '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return '<div class="blog-entry" onclick="showBlogEntry('+i+')"><div class="entry-score" style="color:'+(e.score>=7?'var(--success)':e.score>=4?'var(--warning)':'var(--danger)')+'">'+e.score+'</div><div class="entry-info"><div class="type">Type '+e.bristol+' - '+e.label+'</div><div class="date">'+ds+'</div></div></div>';}).join('');}
+function showBlogEntry(i){const blog=JSON.parse(localStorage.getItem('dump_blog')||'[]');if(blog[i]&&blog[i].data){showPage('analyze');showResults(blog[i].data);}}
+function updateStreak(){const blog=JSON.parse(localStorage.getItem('dump_blog')||'[]');if(blog.length===0){localStorage.setItem('dump_streak','0');return;}
+let streak=1;const today=new Date().toDateString();const dates=[...new Set(blog.map(e=>new Date(e.date).toDateString()))];if(dates[0]!==today){streak=0;}else{for(let i=1;i<dates.length;i++){const curr=new Date(dates[i-1]);const prev=new Date(dates[i]);const diff=(curr-prev)/(1000*60*60*24);if(diff<=1)streak++;else break;}}
+localStorage.setItem('dump_streak',String(streak));}
+function renderStreak(){const streak=localStorage.getItem('dump_streak')||'0';document.getElementById('streak-num').textContent=streak;
+const tips=["Drink 8 glasses of water daily for better digestion.","Fiber is your friend - aim for 25-30g per day.","Regular exercise helps keep things moving.","Probiotics support a healthy gut microbiome.","Eating slowly improves digestion significantly.","Stress can affect your gut - try meditation.","A consistent bathroom schedule trains your body.","Coffee stimulates the colon - use it wisely!","Magnesium-rich foods help with regularity.","Sleep affects digestion - aim for 7-9 hours."];document.getElementById('daily-tip').textContent=tips[new Date().getDate()%tips.length];}
+function saveApiKey(v){if(v)localStorage.setItem('dump_api_key',v);else localStorage.removeItem('dump_api_key');}
+function clearAllData(){if(confirm('Clear all dump history and settings?')){localStorage.removeItem('dump_blog');localStorage.removeItem('dump_streak');localStorage.removeItem('dump_api_key');document.getElementById('api-key-input').value='';alert('All data cleared!');}}
+window.onload=function(){const k=localStorage.getItem('dump_api_key');if(k)document.getElementById('api-key-input').value=k;updateStreak();};
+</script>
+</body>
+</html>
